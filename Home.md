@@ -22,7 +22,7 @@ No accounts to create. No API keys to buy. No code to write. You click buttons. 
 
 ```text
    ┌──────────────┐        ┌──────────────┐
-   │  💬 Qwen     │  ✍️ →  │  💬 DeepSeek │
+   │  💬 Qwen     │  ✍️ → │  💬 DeepSeek │
    │  chat tab    │        │  chat tab    │
    └──────┬───────┘        └───────┬──────┘
           │                        │
