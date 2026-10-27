@@ -33,10 +33,10 @@ Honest answer: it lives in a **grey area**. Automating a website can technically
 
 <br/>
 
-- **Zero permissions** in its manifest — no `host_permissions`, no storage powers, no browsing-history access.
-- It runs **only** on `chat.deepseek.com` and `chat.qwen.ai` (and its own popup). Nothing else loads it.
-- All traffic stays on **your own machine**: tabs talk to a local referee (`127.0.0.1:8765`). Nothing goes to any third-party server, and there is no analytics, no telemetry, no phone-home.
-- The code is 100% readable in the repo — about a thousand lines total. [Read it](https://github.com/Esrevorter/Shoarma) — it's meant to be.
+- Its manifest asks for exactly four permissions — `storage`, `tabs`, `downloads`, `scripting` — and host access **only** to `chat.deepseek.com` and `chat.qwen.ai` (plus its own popup/monitor pages). Nothing else loads it. No history access, no cookies API.
+- **Default mode keeps everything inside Chrome**: since v0.9 the referee (`swarm-engine.js`) is a service worker in the extension itself; tabs talk over `chrome.runtime` messaging. No sockets, no localhost, nothing leaves your machine. There is no analytics, no telemetry, no phone-home.
+- In optional **Remote Python** mode, tabs talk to a local referee at `ws://127.0.0.1:<port>` — still only your own machine.
+- The code is fully readable in the repo — [read it](https://github.com/Esrevorter/Shoarma); it's meant to be.
 
 </details>
 
@@ -63,34 +63,25 @@ Not yet. It's a Chrome Manifest-V3 extension, so any **Chromium** browser works 
 
 <br/>
 
-Yes — that's the architecture's whole point. Each site is one entry in the `SITES` map in `bridge.js` (a few CSS selectors: input box, send button, reply container, stop button). Add an entry + widen the manifest match list, and the referee will happily juggle three or four debaters. The [How It Works](How-It-Works) page maps every hook you'd touch.
+Yes — that's the architecture's whole point. Each site is one entry in the `SITES` map in `bridge.js` (a few CSS selectors: input box, send button, reply container, stop button — plus optional `sendKey` and `confirm` hooks). Add an entry + widen the manifest match list, and the referee will happily juggle three or four debaters. The [How It Works](How-It-Works) page maps every hook you'd touch.
 
 </details>
 
 <details>
-<summary><b>🐢 Why does it type so… slowly-ish?</b></summary>
+<summary><b>🐢 Do I still need Python installed?</b></summary>
 
 <br/>
 
-Deliberately! Two reasons: **(1)** React-based chat UIs need character-by-character input events to register properly, and **(2)** human-ish pacing keeps the traffic polite and under the radar of rate-limiters. It types ~150ms per character — fast enough to watch, slow enough to be believable.
+**No — not anymore.** Since v0.9 the entire swarm runs inside the browser: popup → 🚀 Launch swarm → ▶ Start swarm, done. Python (≥ 3.10 + `pip install websockets`) is only needed if you deliberately switch the popup's Orchestrator selector to **🖥️ Remote Python** and run `orchestrator.py` yourself as a standalone referee. The old native launcher that required a one-time terminal install was retired in v0.9.
 
 </details>
 
 <details>
-<summary><b>🧱 Why "Shoarma"?</b></summary>
+<summary><b>🚪 Must I open the Qwen/DeepSeek tabs before starting?</b></summary>
 
 <br/>
 
-It started life as a fork of a project called *Shawarma*. Same delicious meat, different rotation. 🌯→🌯
-
-</details>
-
-<details>
-<summary><b>🛠️ Do I need Python installed?</b></summary>
-
-<br/>
-
-For the full one-click experience, yes (the referee is Python). Check by opening Terminal/PowerShell and typing `python --version`. If you see a version number, you're set. If not: [python.org/downloads](https://www.python.org/downloads/) → install → done. This is the *only* thing non-tech users occasionally need help with — everything else is pure clicking.
+Since **v0.9.20**, no: **▶ Start swarm auto-provisions** — whichever agent tab isn't registered gets opened in the background automatically, with one force-reload retry for tabs stuck on login walls. You do need to have *logged in* to both sites at least once in that browser; otherwise Start tells you exactly which tab needs attention.
 
 </details>
 
@@ -100,8 +91,35 @@ For the full one-click experience, yes (the referee is Python). Check by opening
 <br/>
 
 Written **live, after every single hop** (crash-safe):
-- With the launcher: `Downloads/shoarma/transcript-<date>.md`
-- Manual run: wherever `orchestrator.py` prints, plus its transcript file next to it.
+- Engine mode (default): mirrored into extension storage; grab it anytime via popup → **⬇ Export transcript** (JSON download), or watch it stream in the 📟 monitor tab.
+- Remote-Python mode: `transcript-<timestamp>.json` next to `orchestrator.py` (folder override: `SHOARMA_HOME` env var), alongside `run-*.log` and `debug-*.log`.
+
+</details>
+
+<details>
+<summary><b>🧱 Why does it type so… slowly-ish?</b></summary>
+
+<br/>
+
+Deliberately! Two reasons: **(1)** React-based chat UIs need character-by-character input events to register properly, and **(2)** human-ish pacing keeps the traffic polite and under the radar of rate-limiters. Fast enough to watch, slow enough to be believable.
+
+</details>
+
+<details>
+<summary><b>🧱 My monitor/popup log is full of noise. Is that normal?</b></summary>
+
+<br/>
+
+It used to be — v0.9.19 ("log hygiene") killed the three biggest polluters: unanswered bridge frames that produced ~370 identical ERROR lines per run, double-ingested engine lines, and per-turn chatter. If a newer build starts spamming again, that's a bug — dump it with 📋 Copy debug and open an issue.
+
+</details>
+
+<details>
+<summary><b>🌯 Why "Shoarma"?</b></summary>
+
+<br/>
+
+It started life as a fork of a project called *Shawarma*. Same delicious meat, different rotation. 🌯→🌯
 
 </details>
 

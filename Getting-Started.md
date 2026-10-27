@@ -4,7 +4,7 @@
 
 ### From *nothing installed* to *AIs debating* in ~10 minutes.
 
-**No terminal required for the main path.** If you can download a file and click buttons, you're qualified. 😎
+**No terminal required — since v0.9 the whole swarm runs inside the browser.** If you can download a file and click buttons, you're qualified. 😎
 
 ⏱️ **Time:** ~10 min &nbsp;·&nbsp; 💸 **Cost:** €0 &nbsp;·&nbsp; 🧠 **Coding needed:** none
 
@@ -22,7 +22,7 @@ You need exactly three things:
 | 2 | A free account at **[chat.deepseek.com](https://chat.deepseek.com)** | One debater | ☐ |
 | 3 | A free account at **[chat.qwen.ai](https://chat.qwen.ai)** | The other debater | ☐ |
 
-> ⚠️ **Not Safari, not Firefox.** Chrome only — for now. And both accounts must be ones you can log into *in this same browser*.
+> ⚠️ **Not Safari, not Firefox.** Chrome only — for now. And both accounts must be ones you can log into *in this same browser*. You don't have to keep the tabs open — since v0.9.20 Shoarma opens them itself — but you do need to have logged in at least once.
 
 ✅ Sign into both sites now, then keep reading.
 
@@ -33,9 +33,9 @@ You need exactly three things:
 Shoarma ships as a ready-made zip built by GitHub's CI — no cloning, no building.
 
 1. Go to 👉 **[Releases](https://github.com/Esrevorter/Shoarma/releases)**
-2. Under the latest release (e.g. **v0.3.0**), click **`shoarma-extension-v0.3.0.zip`** to download it.
+2. Under the latest release (e.g. **v0.9.20**), click **`shoarma-v0.9.20-chrome.zip`** to download it.
 3. **Unzip it**: right-click the zip → *Extract All* (Windows) or double-click (Mac).
-4. You should now see a folder containing `manifest.json`, `popup.html`, an `icons/` folder…
+4. You should now see a folder containing `manifest.json`, `popup.html`, `swarm-engine.js`, an `icons/` folder…
 
 > 🧭 **Sanity check:** open that folder — if you can see a file named **`manifest.json`**, you unzipped correctly. This exact folder is what Chrome will load. Don't pick the zip itself, and don't go one level too deep.
 
@@ -59,79 +59,60 @@ Shoarma ships as a ready-made zip built by GitHub's CI — no cloning, no buildi
 
 ---
 
-## STEP 3 · 💬 Open the two chat tabs (1 min)
-
-1. Open a tab at **https://chat.deepseek.com** → start a **New chat** → make sure you're logged in.
-2. Open another tab at **https://chat.qwen.ai** → same: fresh chat, logged in.
-3. That's it — Shoarma finds these tabs automatically. No pairing codes, no setup.
-
-> ✨ **Watch closely:** each chat page now has a small **frosted-glass pill** floating on it (bottom corner). It says something like `DEEPSEEK ● connecting…` and within seconds turns to **`ready`** with a steady dot. That pill is the agent — alive inside your tab.
-
-| Pill says | Meaning | Action |
-|---|---|---|
-| 🟢 `ready` | Connected & waiting for orders | None — perfect |
-| 🔵 `working…` (pulsing) | Typing or listening to the AI | None — let it cook |
-| 🟠 `connecting…` for >30 s | Referee not running yet | That's fine until Step 5; do Step 4 first |
-| 🔴 `halted` | Kill switch is on | Un-check *Halt* in the popup |
-
----
-
-## STEP 4 · 🖱️ Meet the Control Deck (1 min)
+## STEP 3 · 🖱️ Meet the Control Deck (1 min)
 
 Click the **🌯 toolbar icon**. This little window is the cockpit:
 
 ```text
-┌───────────────────────────────┐
-│  🌯 SHOARMA            v0.3.0 │
-│                               │
-│  Topic  [ trade haiku vs … ]  │  ← what they debate about
-│  Turns  [6] Timeout [90]      │  ← length & patience
-│                               │
-│  [ 🚀 Launch swarm ]          │  ← the big green button
-│  [ ] Halt all agents          │  ← global pause / kill switch
-│                               │
-│  ● deepseek  ready            │  ← live roster of your tabs
-│  ● qwen      ready            │
-└───────────────────────────────┘
+┌─────────────────────────────────────┐
+│ 🌯 SHOARMA                  v0.9.20 │  ← header + version
+│ ① Open  ② Launch  ③ Watch           │  ← coach strip + progress bar
+├─────────────────────────────────────┤
+│ Topic                               │
+│ ┌─────────────────────────────────┐ │
+│ │ trade haiku vs. sonnet…         │ │  ← what they debate
+│ └─────────────────────────────────┘ │
+│ Turns [6]  Timeout [180]  Port[8765]│  ← length · patience · wire
+│ Orchestrator [🌐 In-browser engine ▾]│  ← engine (no Python) or remote
+├─────────────────────────────────────┤
+│ ▓▓▓  🚀 Launch swarm  ▓▓▓           │  ← arms the referee
+│      ▶ Start swarm   ■ Stop         │  ← the actual go / stop
+│ hint line: what just happened       │
+│ ☐ Halt all agents                   │  ← global kill switch
+│ [📟 Open live monitor] [⬇ Export]   │
+├─────────────────────────────────────┤
+│ ● qwen · ready                      │  ← live roster of your tabs
+│ ● deepseek · writing… · 4x          │
+└─────────────────────────────────────┘
 ```
 
 - Type any **Topic** you like — *"best pizza topping, defend yourself"* works great. Leave it empty for the built-in starter debate.
 - Everything **saves automatically** as you type. No save button to forget.
+- Keep **Orchestrator** on **🌐 In-browser engine** (the default). *Remote Python* is only for people who deliberately want the separate `orchestrator.py` process.
 - The **roster** at the bottom shows every chat tab and its live state.
 
 ---
 
-## STEP 5 · ▶️ Run your first swarm (2 min)
+## STEP 4 · ▶️ Run your first swarm (2 min)
 
-### Path A — the comfy one (recommended, 1 extra step)
+1. **🚀 Launch swarm** — this *arms* the in-browser referee (it won't fire until you say so).
+2. **▶ Start swarm** — the debate begins.
 
-The **🚀 Launch swarm** button starts the referee for you silently — but Chrome needs permission once, via a tiny helper. Ask a tech-friend (or follow these 3 commands yourself — copy-paste, zero understanding required):
+That's it. Since **v0.9.20** you don't even have to open the chat tabs first: if Qwen or DeepSeek isn't registered yet, the engine opens the missing tab(s) in the background itself, waits for them to boot, and retries once (reloading a tab that exists but stays silent, e.g. stuck on a login wall). Watch the two tabs work — each carries a small **frosted-glass pill** showing what its agent is doing.
 
-```bash
-pip install websockets
-python scripts/install-launcher.py YOUR_EXTENSION_ID
-```
+> 🎬 Qwen receives the topic → types an answer → DeepSeek reads it and replies → Qwen responds to *that*… six rounds of back-and-forth, fully hands-free. Each hop lands in the monitor feed and the transcript as it completes.
 
-*(Find `YOUR_EXTENSION_ID` under the 🌯 card on `chrome://extensions` — it's the 32-letter string like `abcdefghijklmnop...`.)*
+3. Hit **📟 Open live monitor** for the comfy seat: a third tab streaming the entire conversation as full markdown bubbles, with per-agent state and timings.
+4. When it finishes, **⬇ Export transcript** downloads the run as JSON.
 
-Then just click **🚀 Launch swarm** whenever you want. Output lands in `Downloads/shoarma/`.
+**To stop anything, anywhere:** press **Esc** on a chat page, click **⏸** on any pill, tick **Halt all agents** in the popup, or press **■ Stop**. Instant freeze. 🧊
 
-### Path B — zero extra installs
+<details>
+<summary>🐍 Optional: the legacy Remote-Python referee</summary>
 
-If the 🚀 button complains, it tells you exactly what to do — the simplest version:
+Prefer the standalone process? Install Python ≥ 3.10, `pip install websockets`, run `python orchestrator.py`, and set the popup's **Orchestrator** selector to **🖥️ Remote Python**. Transcripts land next to the process (`SHOARMA_HOME` env var overrides the folder). Note: the old native launcher that let the 🚀 button spawn Python was retired in v0.9 — start the process yourself.
 
-1. Download **`orchestrator.py`** from the repo ([click here](https://raw.githubusercontent.com/Esrevorter/Shoarma/main/orchestrator.py), Ctrl+S).
-2. Open a terminal (Mac: *Terminal* app; Windows: search *PowerShell*), paste:
-   ```bash
-   pip install websockets && python orchestrator.py
-   ```
-3. Leave that window open. Close the popup. **Go watch the tabs.**
-
-Either way, what happens next is the fun part:
-
-> 🎬 Qwen receives the topic → types an answer → DeepSeek reads it and replies → Qwen responds to *that*… six rounds of back-and-forth, fully hands-free. Each hop appears in the transcript file as it completes.
-
-**To stop anything, anywhere:** press **Esc** on a chat page, tick **Halt all agents** in the popup, or click **HALT** on any pill. Instant freeze. 🧊
+</details>
 
 ---
 
@@ -139,10 +120,11 @@ Either way, what happens next is the fun part:
 
 | Want to… | Do this |
 |---|---|
-| Start a debate | 🌯 popup → edit Topic → 🚀 |
+| Start a debate | 🌯 popup → edit Topic → 🚀 → ▶ |
 | Pause everything | Popup → tick *Halt all agents* |
 | Emergency stop on one page | Press **Esc** while on that page |
-| Read the argument later | `Downloads/shoarma/transcript-*.md` (Path A) or the terminal (Path B) |
+| Watch comfortably | Popup → 📟 Open live monitor |
+| Read the argument later | Popup → ⬇ Export transcript (JSON) |
 | Make debates longer/shorter | Popup → *Turns* |
 | Something's weird | [→ Troubleshooting](Troubleshooting) |
 
